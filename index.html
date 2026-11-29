@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kadai King - Tamil Voice Bill</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#ff8c00;margin:0;padding:15px;color:#fff;text-align:center}
+.card{background:#fff;color:#000;border-radius:20px;padding:18px;max-width:480px;margin:auto;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+input{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+button{border:none;cursor:pointer;border-radius:30px;padding:13px 20px;font-size:16px;font-weight:bold}
+.btn-orange{background:#ff8c00;color:#fff;width:100%}
+.btn-green{background:#25D366;color:#fff}
+.btn-blue{background:#007bff;color:#fff}
+.btn-red{background:#ff3b30;color:#fff}
+.item{background:#fff3e0;padding:12px;margin:8px 0;border-radius:14px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.small{font-size:13px;color:#666}.totalbox{background:#000;color:#fff;padding:15px;border-radius:15px;margin-top:10px}
+.top{display:flex;gap:8px}.top button{flex:1}
+@media print{body{background:#fff;color:#000} .no-print{display:none!important} .card{box-shadow:none}}
+</style>
+</head>
+<body>
+<h1>👑 Kadai King</h1>
+<p>Tamil Voice • Bakki • WhatsApp • Print</p>
+<div class="card">
+<input id="shop" placeholder="Kadai Peru - Ex: Tarun Store" oninput="saveShop()">
+<input id="search" placeholder="🔍 Peru thedu... Ex: Saran" oninput="render()">
+<button class="btn-orange" onclick="startVoice()">🎤 Tamil la Pesunga</button>
+<p id="heard">Neenga sonnadhu inga varum...</p>
+<input id="name" placeholder="Customer Peru">
+<input id="phone" placeholder="Phone Number (WhatsApp ku)">
+<input id="item" placeholder="Item - Ex: Arisi 5kg">
+<input id="amount" type="number" placeholder="Amount - Ex: 250">
+<button class="btn-orange" onclick="addBill()">➕ Bill Add Pannu</button>
+<div class="totalbox"><div id="total">Total Bakki: Rs.0</div><div id="count">Total Customers: 0</div></div>
+<h3>📋 Bakki List</h3>
+<div id="list"></div>
+<div class="top no-print"><button class="btn-blue" onclick="window.print()">🖨️ Print</button><button class="btn-red" onclick="clearAll()">🗑️ Clear All</button></div>
+<p class="small">Made by Tarun • Rameswaram</p>
+</div>
+<script>
+let bills=JSON.parse(localStorage.getItem('kadaiKing')||'[]');
+document.getElementById('shop').value=localStorage.getItem('shopName')||'';
+function saveShop(){localStorage.setItem('shopName',document.getElementById('shop').value)}
+function save(){localStorage.setItem('kadaiKing',JSON.stringify(bills))}
+function toNum(t){t=t.toLowerCase();let map={'nooru':100,'irunuru':200,'munnooru':300,'aindhu nooru':500,'aayiram':1000};for(let k in map) if(t.includes(k)) return map[k];let m=t.match(/\d+/);return m?parseInt(m[0]):0}
+function startVoice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R) return alert('Chrome la open pannunga');let r=new R();r.lang='ta-IN';r.start();r.onresult=e=>{let txt=e.results[0][0].transcript;document.getElementById('heard').innerText='Sonninga: '+txt;let p=txt.split(' ');document.getElementById('name').value=p[0]||'';document.getElementById('amount').value=toNum(txt)||'';document.getElementById('item').value=txt;}}
+function addBill(){let n=document.getElementById('name').value.trim();let a=parseInt(document.getElementById('amount').value);if(!n||!a) return alert('Peru + Amount podunga');bills.unshift({name:n,phone:document.getElementById('phone').value,item:document.getElementById('item').value,amt:a,date:new Date().toLocaleDateString('ta-IN')});save();render();['name','phone','item','amount'].forEach(id=>document.getElementById(id).value='')}
+function del(i){if(confirm('Delete pannava?')){bills.splice(i,1);save();render()}}
+function clearAll(){if(confirm('Ellam delete pannava?')){bills=[];save();render()}}
+function wa(b){let shop=document.getElementById('shop').value||'En Kadai';let msg=`Vanakkam ${b.name}! ${shop} la ungal Bakki Rs.${b.amt} (${b.item||''}). Seekiram kattunga nanri! - Tarun`;window.open('https://wa.me/91'+b.phone+'?text='+encodeURIComponent(msg),'_blank')}
+function render(){let q=document.getElementById('search').value.toLowerCase();let f=bills.filter(b=>b.name.toLowerCase().includes(q));let tot=bills.reduce((s,b)=>s+b.amt,0);document.getElementById('total').innerText='Total Bakki: Rs.'+tot;document.getElementById('count').innerText='Total Customers: '+bills.length;document.getElementById('list').innerHTML=f.length?f.map((b,i)=>{let real=bills.indexOf(b);return `<div class="item"><div><b>${b.name}</b><br><span class="small">${b.item||''} • ${b.date}</span><br><b>Rs.${b.amt}</b></div><div><button class="btn-green" onclick="wa(bills[${real}])">WhatsApp</button> <button class="btn-red" onclick="del(${real})">X</button></div></div>`}).join(''):'<p>Innum Bill Illa</p>'}
+render();
+</script>
+</body>
+</html>
