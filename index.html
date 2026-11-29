@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamil Voice Bill Assistant</title>
+<style>
+body{font-family:Arial;text-align:center;padding:20px;background:#FFF7ED}
+h1{color:#C2410C}
+button{padding:15px 25px;font-size:18px;border-radius:10px;border:none;background:#EA580C;color:white;margin:10px}
+.card{background:white;padding:15px;border-radius:10px;margin:10px;text-align:left}
+</style>
+</head>
+<body>
+<h1>Tamil Voice Bill Assistant</h1>
+<p>Kadai Bakki-ya voice-la sollunga</p>
+<button onclick="startListen()">Pesunga</button>
+<button onclick="askBill()">Yaar Evlo Tharanum?</button>
+<p id="status">Ready...</p>
+<div id="list"></div>
+<script>
+let bills=JSON.parse(localStorage.getItem('bills')||'[]');
+function show(){let h='';bills.forEach(b=>{h+=`<div class="card"><b>${b.name}</b> - Rs.${b.amount}<br><small>${b.time}</small></div>`});document.getElementById('list').innerHTML=h||'<p>Innum bill illa</p>';}
+show();
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='ta-IN';speechSynthesis.speak(u);}
+function startListen(){let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ta-IN';r.start();document.getElementById('status').innerText='Kekuren... Pesunga...';r.onresult=(e)=>{let text=e.results[0][0].transcript;document.getElementById('status').innerText='Neenga sonnadhu: '+text;let amount=text.match(/\d+/);let name=text.split(' ')[0];if(amount){bills.push({name:name,amount:amount[0],time:new Date().toLocaleString()});localStorage.setItem('bills',JSON.stringify(bills));show();speak(name+' ku '+amount[0]+' ruba bakki ezhudhiten');}else{speak('Amount puriyala');}}}
+function askBill(){let name=prompt('Yaar peru?');let found=bills.filter(b=>b.name.toLowerCase().includes(name.toLowerCase()));if(found.length){let total=found.reduce((s,b)=>s+parseInt(b.amount),0);document.getElementById('status').innerText=name+' total bakki: Rs.'+total;speak(name+' total-a '+total+' ruba tharanum');}else{speak(name+' peru-la bakki illa');}}
+</script>
+</body>
+</html>
